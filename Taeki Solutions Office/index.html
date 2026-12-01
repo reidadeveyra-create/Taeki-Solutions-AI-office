@@ -1,0 +1,135 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Taeki Solutions Office</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@1,700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one centered column on the Taeki navy. Branded header, game canvas, controls, a small info panel for props, and a fixed login card until a name and character are chosen. Navy, gold and white follow the Taeki identity. */
+:root{
+  --bg:#071a44;
+  --panel:#0b2350;
+  --panel-2:#0e2a5e;
+  --line:#1f3b78;
+  --ink:#f4f6fb;
+  --muted:#9fb0d6;
+  --accent:#d9b46a;
+  --accent-ink:#071a44;
+  --good:#4fd18b;
+  --display:"Chakra Petch",ui-sans-serif,Arial,sans-serif;
+  --body:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-block:20px 40px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));
+  padding-right:max(16px,env(safe-area-inset-right,0px));
+}
+.wrap{max-width:960px;margin:0 auto;display:flex;flex-direction:column;gap:14px;min-width:0}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px 20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.brand svg{width:34px;height:auto;flex:none}
+.brand h1{margin:0;line-height:1}
+.brand .w{display:block;font-family:var(--display);font-style:italic;font-weight:700;font-size:clamp(24px,6vw,34px);letter-spacing:.02em}
+.brand .s{display:block;font-size:10px;letter-spacing:.38em;color:var(--accent);margin-top:5px;text-transform:uppercase}
+.status{display:flex;gap:6px 14px;font-size:12px;color:var(--muted);align-items:center;flex-wrap:wrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--good);margin-right:6px}
+.link{font:inherit;font-size:12px;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:4px 10px;cursor:pointer}
+.stage{position:relative;border:2px solid var(--line);border-radius:6px;overflow:hidden;background:#050f2a;touch-action:none}
+canvas{display:block;width:100%;height:auto;aspect-ratio:352/224;image-rendering:pixelated;image-rendering:crisp-edges}
+.hud{position:absolute;left:8px;top:8px;font-family:var(--display);font-style:italic;font-weight:700;font-size:12px;letter-spacing:.06em;background:rgba(7,26,68,.85);color:var(--accent);padding:6px 10px;border-radius:3px;pointer-events:none}
+.controls{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap}
+.pad{display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:6px}
+.pad button,.act button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:18px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+.pad button:active,.pad button.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.pad .u{grid-column:2;grid-row:1}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+.act{display:flex;flex-direction:column;gap:8px;align-items:flex-end;min-width:0}
+.act .talk{height:52px;min-width:130px;padding:0 22px;background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600;font-size:15px}
+.act .talk[disabled]{background:var(--panel);border-color:var(--line);color:var(--muted);cursor:default}
+.hint{font-size:12px;color:var(--muted);max-width:36ch;text-align:right}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dialog{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;display:grid;gap:10px;min-width:0}
+.dialog[hidden]{display:none}
+.who{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.who b{font-family:var(--display);font-style:italic;font-size:16px}
+.who span{color:var(--muted);font-size:13px}
+.say{margin:0;max-width:62ch}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{font:inherit;font-size:13px;font-weight:600;padding:8px 14px;border-radius:6px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.note{font-size:12px;color:var(--muted);max-width:75ch}
+
+.login{position:fixed;inset:0;z-index:50;background:rgba(4,12,34,.95);display:flex;align-items:flex-start;justify-content:center;overflow:auto;
+  padding-block:max(24px,env(safe-area-inset-top,0px)) max(24px,env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.login[hidden]{display:none}
+.card{width:100%;max-width:520px;margin:auto;background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:10px;padding:22px;display:grid;gap:14px}
+.card .brand{margin-bottom:2px}
+.card h2{font-family:var(--display);font-style:italic;font-weight:700;font-size:22px;margin:0;line-height:1.2}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.card label{font-size:12px;font-weight:600;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.card input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:10px 12px;width:100%}
+.chars{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.ch{font:inherit;color:var(--muted);background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:8px 2px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px}
+.ch canvas{width:48px;height:64px;aspect-ratio:auto;image-rendering:pixelated}
+.ch.sel{border-color:var(--accent);color:var(--ink);background:var(--panel-2)}
+.go{font:inherit;font-weight:600;font-size:15px;height:48px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.go[disabled]{background:var(--panel);border-color:var(--line);color:var(--muted);cursor:default}
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 18 17" aria-hidden="true"><g fill="#d9b46a"><rect x="0" y="0" width="18" height="2"/><rect x="4" y="2" width="2" height="12"/><rect x="12" y="2" width="2" height="12"/><rect x="1" y="15" width="16" height="2"/><rect x="7" y="3" width="4" height="3"/><rect x="3" y="6" width="2" height="2"/><rect x="4" y="7" width="2" height="2"/><rect x="5" y="8" width="2" height="2"/><rect x="6" y="9" width="2" height="2"/><rect x="7" y="10" width="2" height="2"/><rect x="13" y="6" width="2" height="2"/><rect x="12" y="7" width="2" height="2"/><rect x="11" y="8" width="2" height="2"/><rect x="10" y="9" width="2" height="2"/><rect x="9" y="10" width="2" height="2"/></g></svg>
+      <h1><span class="w">TAEKI</span><span class="s">Solutions</span></h1>
+    </div>
+    <div class="status"><span><i class="dot"></i><span id="online">Just you online</span></span><span id="seats">Seats taken 0 of 26</span><button class="link" id="change" type="button">Change character</button></div>
+  </header>
+
+  <div class="stage">
+    <canvas id="c" width="352" height="224" aria-label="Top-down Taeki Solutions office with two sets of desks, a boss office and a break room"></canvas>
+    <div class="hud" id="hud">HALLWAY</div>
+  </div>
+
+  <div class="controls">
+    <div class="pad" aria-label="Movement">
+      <button class="u" data-k="up" aria-label="Up">&#9650;</button>
+      <button class="l" data-k="left" aria-label="Left">&#9664;</button>
+      <button class="d" data-k="down" aria-label="Down">&#9660;</button>
+      <button class="r" data-k="right" aria-label="Right">&#9654;</button>
+    </div>
+    <div class="act">
+      <button class="talk" id="talk" disabled>Sit down</button>
+      <div class="hint" id="hint">Walk with arrow keys or WASD. Press E at a desk with a green light to sit.</div>
+    </div>
+  </div>
+
+  <section class="dialog" id="dlg" hidden aria-live="polite">
+    <div class="who"><b id="dName"></b><span id="dRole"></span></div>
+    <p class="say" id="dSay"></p>
+    <div class="row"><button id="close" type="button">Close</button></div>
+  </section>
+
+  <p class="note">Taeki Solutions has two sets of 13 desks, a boss office and a break room. Every desk is open and only real team members sit at them. Seats and positions update live for everyone who has this page open.</p>
+</div>
+
+<div class="login" id="login" role="dialog" aria-modal="true" aria-labelledby="lt" hidden>
+  <div class="card">
+    <div class="brand">
+      <svg viewBox="0 0 18 17" aria-hidden="true"><g fill="#d9b46a"><rect x="0" y="0" width="18" height="2"/><rect x="4" y="2" width="2" height="12"/><rect x="12" y="2" width="2" height="12"/><rect x="1" y="15" width="16" height="2"/><rect x="7" y="3" width="4" height="3"/><rect x="3" y="6" width="2" height="2"/><rect x="4" y="7" width="2" height="2"/><rect x="5" y="8" width="2" height="2"/><rect x="6" y="9" width="2" height="2"/><rect x="7" y="10" width="2" height="2"/><rect x="13" y="6" width="2" height="2"/><rect x="12" y="7" width="2" height="2"/><rect x="11" y="8" width="2" height="2"/><rect x="10" y="9" width="2" height="2"/><rect x="9" y="10" width="2" height="2"/></g></svg>
+      <span class="w" style="font-family:var(--display);font-style:italic;font-weight:700;font-size:26px">TAEKI <span style="font-size:11px;letter-spacing:.3em;color:#d9b46a;font-style:normal;font-weight:600;font-family:var(--body)">SOLUTIONS</span></span>
+    </div>
+    <h2 id="lt">Welcome to the office</h2>
+    <p>Choose a name and a character. Your name floats above your head, and you can take any free desk.</p>
+    <label for="nm">Your name</label>
+    <input id="nm" maxlength="12" autocomplete="off" placeholder="Type your name">
+    <label>Your character</label>
+    <div class="chars" id="chars"></div>
+    <button class="go" id="go" type="button" disabled>Enter the office</button>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="game.js"></script>
+
+</body></html>
